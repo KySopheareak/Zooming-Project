@@ -98,10 +98,19 @@ function App() {
     const currentHovered = hoveredIdRef.current;
     console.log('Gesture Detected:', gesture, 'on ID:', currentHovered);
 
-    if (gesture === 'swipeLeft') {
+    if (gesture === 'fiveFingersRight') {
       if (currentHovered !== null) {
         setActiveImageId(currentHovered);
       }
+    } else if (gesture === 'peaceSwipeLeft') {
+      setActiveImageId(null);
+      setTargetZoom(0.2);
+      setViewRotation({ x: 0, y: 0 });
+    } else if (gesture === 'swipeLeft') {
+      // Legacy or non-peace swipe - maybe ignore or keep as fallback?
+      // For now, let's allow it to Open as well if the user forgets "Peace" check, 
+      // BUT the user explicitly asked for Left Hand Open.
+      // Let's rely on Five Fingers for opening.
     } else if (gesture === 'swipeRight') {
       // "Home" Action: Close Preview + Reset View
       setActiveImageId(null);
@@ -155,6 +164,7 @@ function App() {
           onPointerMove={handlePointerMove}
           onGesture={handleGesture}
           onPan={handlePan}
+          isPointerEnabled={activeImageId === null}
         />
       )}
 
@@ -162,7 +172,8 @@ function App() {
       <div id="hand-cursor" style={{
         position: 'absolute', top: 0, left: 0, width: '20px', height: '20px', borderRadius: '50%',
         background: activeImageId !== null ? '#ff00ff' : 'rgba(0, 255, 255, 0.5)',
-        border: '2px solid white', pointerEvents: 'none', zIndex: 9999, transition: 'transform 0.05s linear', willChange: 'transform'
+        border: '2px solid white', pointerEvents: 'none', zIndex: 9999, transition: 'transform 0.05s linear', willChange: 'transform',
+        display: activeImageId !== null ? 'none' : 'block'
       }}
       />
 
@@ -195,10 +206,8 @@ function App() {
       {/* UI Controls Overlay */}
       <div className="overlay" style={{ pointerEvents: 'none' }}>
         <h1>Zoom Universe</h1>
-        <p>Point &amp; Pinch to Zoom.</p>
-        <p>Peace &amp; Swipe Left to Preview.</p>
-        <p>Peace &amp; Swipe Right to Close Preview.</p>
-        <p>Rock (Fist) to Hold to Collection.</p>
+        <p><strong>Left Hand:</strong> Point, Pinch (Zoom), Pan, Rock (Hold), Peace + Swipe Left (Close).</p>
+        <p><strong>Right Hand:</strong> Open (Preview).</p>
         <div style={{ marginTop: '10px' }}>
           <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px' }}>
             <span>Zoom Level: {currentZoom.toFixed(2)}x</span>
